@@ -92,7 +92,7 @@ export default function LandingPage() {
         <img
           src="/worknest logo.png"
           alt="WorkNest"
-          style={{ height: 36, objectFit: "contain" }}
+          style={{ height: 52, objectFit: "contain" }}
         />
         <Group gap="xs">
           <Button variant="subtle" size="sm" component={Link} href="/login">
@@ -314,7 +314,7 @@ export default function LandingPage() {
         <img
           src="/worknest logo.png"
           alt="WorkNest"
-          style={{ height: 26, objectFit: "contain" }}
+          style={{ height: 44, objectFit: "contain" }}
         />
         <Text c="dimmed" size="sm">
           © {new Date().getFullYear()} WorkNest. All rights reserved.

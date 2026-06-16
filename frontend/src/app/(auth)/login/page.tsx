@@ -55,7 +55,7 @@ export default function LoginPage() {
       <Container size={440} w="100%">
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/worknest logo.png" alt="WorkNest" style={{ height: 40, objectFit: "contain" }} />
+          <img src="/worknest logo.png" alt="WorkNest" style={{ height: 72, objectFit: "contain", mixBlendMode: "multiply" }} />
         </div>
         <Title order={2} ta="center" mb="xl" fw={600}>
           Sign in to your workspace

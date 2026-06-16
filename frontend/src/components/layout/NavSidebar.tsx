@@ -93,7 +93,7 @@ export function NavSidebar({ role }: { role: Role }) {
         <img
           src="/worknest logo.png"
           alt="WorkNest"
-          style={{ height: 30, objectFit: "contain" }}
+          style={{ height: 52, objectFit: "contain", mixBlendMode: "multiply" }}
         />
       </Box>
       <ScrollArea flex={1} px="xs">
