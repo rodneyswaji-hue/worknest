@@ -89,9 +89,12 @@ export function NavSidebar({ role }: { role: Role }) {
   return (
     <Box h="100%" style={{ display: "flex", flexDirection: "column" }}>
       <Box px="md" py="lg">
-        <Text fw={700} size="lg" c="brand">
-          WorkNest
-        </Text>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/worknest logo.png"
+          alt="WorkNest"
+          style={{ height: 30, objectFit: "contain" }}
+        />
       </Box>
       <ScrollArea flex={1} px="xs">
         <Stack gap={4}>
