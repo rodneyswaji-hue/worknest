@@ -87,10 +87,11 @@ export default function RegisterPage() {
   return (
     <Center mih="100vh" bg="gray.0">
       <Container size={520} w="100%" py="xl">
-        <Text fw={700} size="xl" ta="center" c="brand" mb="xs">
-          WorkNest
-        </Text>
-        <Title order={2} ta="center" mb="xl">
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/worknest logo.png" alt="WorkNest" style={{ height: 40, objectFit: "contain" }} />
+        </div>
+        <Title order={2} ta="center" mb="xl" fw={600}>
           Create your workspace
         </Title>
         <Paper radius="md" p="xl" withBorder>
