@@ -88,12 +88,14 @@ export default function LandingPage() {
           backdropFilter: "blur(8px)",
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/worknest logo.png"
-          alt="WorkNest"
-          style={{ height: 52, objectFit: "contain" }}
-        />
+        <div style={{ overflow: "hidden", height: 62 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/worknest logo.png"
+            alt="WorkNest"
+            style={{ height: 78, marginTop: -9, display: "block", objectFit: "contain" }}
+          />
+        </div>
         <Group gap="xs">
           <Button variant="subtle" size="sm" component={Link} href="/login">
             Sign in
@@ -310,12 +312,14 @@ export default function LandingPage() {
           gap: 12,
         }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/worknest logo.png"
-          alt="WorkNest"
-          style={{ height: 44, objectFit: "contain" }}
-        />
+        <div style={{ overflow: "hidden", height: 50 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/worknest logo.png"
+            alt="WorkNest"
+            style={{ height: 63, marginTop: -7, display: "block", objectFit: "contain" }}
+          />
+        </div>
         <Text c="dimmed" size="sm">
           © {new Date().getFullYear()} WorkNest. All rights reserved.
         </Text>

@@ -90,11 +90,14 @@ export function NavSidebar({ role }: { role: Role }) {
     <Box h="100%" style={{ display: "flex", flexDirection: "column" }}>
       <Box px="md" py="lg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/worknest logo.png"
-          alt="WorkNest"
-          style={{ height: 52, objectFit: "contain", mixBlendMode: "multiply" }}
-        />
+        <div style={{ overflow: "hidden", height: 62 }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/worknest logo.png"
+            alt="WorkNest"
+            style={{ height: 78, marginTop: -9, display: "block", objectFit: "contain", mixBlendMode: "multiply" }}
+          />
+        </div>
       </Box>
       <ScrollArea flex={1} px="xs">
         <Stack gap={4}>
