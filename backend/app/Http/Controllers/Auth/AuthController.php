@@ -108,6 +108,46 @@ class AuthController extends Controller
         return response()->json($this->formatUser($user, $tenant, $user->employee));
     }
 
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'first_name' => 'required|string|max:50',
+            'last_name'  => 'required|string|max:50',
+            'job_title'  => 'nullable|string|max:100',
+        ]);
+
+        $user     = $request->user();
+        $employee = $user->employee;
+
+        if (! $employee) {
+            return response()->json(['message' => 'No employee profile found.'], 404);
+        }
+
+        $employee->update($data);
+
+        $user->load('employee.department', 'tenant');
+
+        return response()->json($this->formatUser($user, $user->tenant, $user->employee));
+    }
+
+    public function changePassword(Request $request): JsonResponse
+    {
+        $request->validate([
+            'current_password' => 'required|string',
+            'password'         => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        $user = $request->user();
+
+        if (! Hash::check($request->current_password, $user->password)) {
+            return response()->json(['message' => 'Current password is incorrect.'], 422);
+        }
+
+        $user->update(['password' => Hash::make($request->password)]);
+
+        return response()->json(['message' => 'Password updated.']);
+    }
+
     private function formatUser(User $user, Tenant $tenant, ?Employee $employee): array
     {
         return [

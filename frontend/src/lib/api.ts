@@ -20,9 +20,18 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401 && typeof window !== "undefined") {
-      localStorage.removeItem("worknest_token");
-      window.location.href = "/login";
+    if (typeof window !== "undefined") {
+      const status = err.response?.status;
+      if (status === 401) {
+        localStorage.removeItem("worknest_token");
+        window.location.href = "/login";
+      } else if (
+        status === 402 &&
+        !window.location.pathname.startsWith("/billing")
+      ) {
+        // Subscription/trial expired — funnel the user to billing to upgrade.
+        window.location.href = "/billing";
+      }
     }
     return Promise.reject(err);
   }

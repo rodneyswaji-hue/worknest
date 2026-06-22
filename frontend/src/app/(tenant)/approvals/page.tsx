@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  ActionIcon,
   Badge,
   Button,
   Card,
@@ -13,16 +14,27 @@ import {
   Text,
   Textarea,
   Title,
+  Tooltip,
+  Pagination,
 } from "@mantine/core";
+import { IconEye, IconClipboardCheck } from "@tabler/icons-react";
 import { notifications } from "@mantine/notifications";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { useLeaveRequests } from "@/hooks/useLeave";
 import { LeaveRequest } from "@/types";
+import { LeaveRequestDrawer } from "@/components/leave/LeaveRequestDrawer";
 import api from "@/lib/api";
 import dayjs from "dayjs";
 
 export default function ApprovalsPage() {
-  const { requests, loading, refetch } = useLeaveRequests({ status: "pending", scope: "team" });
+  const [page, setPage] = useState(1);
+  const { requests, meta, loading, refetch } = useLeaveRequests({
+    status: "pending",
+    scope: "team",
+    page,
+  });
   const [selected, setSelected] = useState<LeaveRequest | null>(null);
+  const [detailId, setDetailId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState("");
   const [action, setAction] = useState<"approve" | "reject" | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -63,9 +75,11 @@ export default function ApprovalsPage() {
             ))}
           </Stack>
         ) : requests.length === 0 ? (
-          <Text c="dimmed" ta="center" py="xl">
-            No pending approvals. You&apos;re all caught up!
-          </Text>
+          <EmptyState
+            icon={IconClipboardCheck}
+            title="You're all caught up!"
+            description="There are no leave requests waiting for your decision right now."
+          />
         ) : (
           <Table highlightOnHover>
             <Table.Thead>
@@ -111,6 +125,15 @@ export default function ApprovalsPage() {
                   <Table.Td>{dayjs(r.created_at).format("DD MMM")}</Table.Td>
                   <Table.Td>
                     <Group gap={6} wrap="nowrap">
+                      <Tooltip label="View details">
+                        <ActionIcon
+                          variant="subtle"
+                          size="lg"
+                          onClick={() => setDetailId(r.id)}
+                        >
+                          <IconEye size={16} />
+                        </ActionIcon>
+                      </Tooltip>
                       <Button
                         size="xs"
                         color="green"
@@ -138,6 +161,16 @@ export default function ApprovalsPage() {
               ))}
             </Table.Tbody>
           </Table>
+        )}
+        {meta.last_page > 1 && (
+          <Group justify="flex-end" mt="md">
+            <Pagination
+              total={meta.last_page}
+              value={page}
+              onChange={setPage}
+              size="sm"
+            />
+          </Group>
         )}
       </Card>
 
@@ -193,6 +226,11 @@ export default function ApprovalsPage() {
           </Stack>
         )}
       </Modal>
+
+      <LeaveRequestDrawer
+        requestId={detailId}
+        onClose={() => setDetailId(null)}
+      />
     </Stack>
   );
 }

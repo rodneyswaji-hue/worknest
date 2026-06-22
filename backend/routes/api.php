@@ -21,10 +21,19 @@ Route::prefix('v1')->group(function () {
     Route::post('/billing/webhook', [BillingController::class, 'webhook']);
 
     // Authenticated routes
-    Route::middleware(['auth:sanctum', 'subscription'])->group(function () {
+    Route::middleware('auth:sanctum')->group(function () {
 
+        // Always reachable, even on an expired plan — otherwise users could
+        // never load their session or upgrade out of an expired trial.
         Route::post('/auth/logout', [AuthController::class, 'logout']);
         Route::get('/auth/me', [AuthController::class, 'me']);
+        Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
+        Route::post('/auth/change-password', [AuthController::class, 'changePassword']);
+        Route::post('/billing/checkout', [BillingController::class, 'checkout']);
+        Route::post('/billing/portal', [BillingController::class, 'portal']);
+
+        // Feature routes — gated behind an active subscription.
+        Route::middleware('subscription')->group(function () {
 
         // Dashboard
         Route::get('/dashboard/stats', [DashboardController::class, 'stats']);
@@ -55,12 +64,11 @@ Route::prefix('v1')->group(function () {
         // Leave requests
         Route::get('/leave-requests', [LeaveRequestController::class, 'index']);
         Route::post('/leave-requests', [LeaveRequestController::class, 'store']);
+        Route::get('/leave-requests/{id}', [LeaveRequestController::class, 'show']);
         Route::patch('/leave-requests/{id}/approve', [LeaveRequestController::class, 'approve']);
         Route::patch('/leave-requests/{id}/reject', [LeaveRequestController::class, 'reject']);
         Route::patch('/leave-requests/{id}/cancel', [LeaveRequestController::class, 'cancel']);
 
-        // Billing
-        Route::post('/billing/checkout', [BillingController::class, 'checkout']);
-        Route::post('/billing/portal', [BillingController::class, 'portal']);
+        }); // end subscription-gated group
     });
 });

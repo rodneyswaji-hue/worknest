@@ -16,12 +16,16 @@ import {
   ActionIcon,
   Tooltip,
   Progress,
+  Pagination,
 } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { IconEye, IconX } from "@tabler/icons-react";
+import { IconEye, IconX, IconDownload, IconCalendarOff } from "@tabler/icons-react";
 import { useLeaveRequests, useLeaveBalances } from "@/hooks/useLeave";
-import { LeaveStatus } from "@/types";
+import { LeaveRequest, LeaveStatus, PaginatedResponse } from "@/types";
+import { LeaveRequestDrawer } from "@/components/leave/LeaveRequestDrawer";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { exportCsv } from "@/lib/csv";
 import api from "@/lib/api";
 import dayjs from "dayjs";
 
@@ -34,10 +38,64 @@ const STATUS_COLORS: Record<LeaveStatus, string> = {
 
 export default function LeavePage() {
   const [statusFilter, setStatusFilter] = useState<string | null>(null);
-  const { requests, loading, refetch } = useLeaveRequests(
-    statusFilter ? { status: statusFilter } : undefined
-  );
+  const [page, setPage] = useState(1);
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const params: Record<string, string | number> = { page };
+  if (statusFilter) params.status = statusFilter;
+  const { requests, meta, loading, refetch } = useLeaveRequests(params);
   const { balances, loading: balancesLoading } = useLeaveBalances();
+
+  function changeStatus(value: string | null) {
+    setStatusFilter(value);
+    setPage(1);
+  }
+
+  async function handleExport() {
+    setExporting(true);
+    try {
+      const all: LeaveRequest[] = [];
+      let current = 1;
+      let lastPage = 1;
+      do {
+        const query: Record<string, string | number> = { page: current };
+        if (statusFilter) query.status = statusFilter;
+        const { data } = await api.get<PaginatedResponse<LeaveRequest>>(
+          "/leave-requests",
+          { params: query }
+        );
+        all.push(...data.data);
+        lastPage = data.meta.last_page;
+        current++;
+      } while (current <= lastPage);
+
+      exportCsv(
+        `leave-requests-${dayjs().format("YYYY-MM-DD")}.csv`,
+        [
+          { key: "type", label: "Leave type" },
+          { key: "start", label: "From" },
+          { key: "end", label: "To" },
+          { key: "days", label: "Days" },
+          { key: "status", label: "Status" },
+          { key: "submitted", label: "Submitted" },
+          { key: "reason", label: "Reason" },
+        ],
+        all.map((r) => ({
+          type: r.leave_type.name,
+          start: r.start_date,
+          end: r.end_date,
+          days: r.days_requested,
+          status: r.status,
+          submitted: dayjs(r.created_at).format("YYYY-MM-DD"),
+          reason: r.reason,
+        }))
+      );
+    } catch {
+      notifications.show({ color: "red", message: "Export failed." });
+    } finally {
+      setExporting(false);
+    }
+  }
 
   function confirmCancel(id: string) {
     modals.openConfirmModal({
@@ -63,9 +121,20 @@ export default function LeavePage() {
     <Stack gap="xl">
       <Group justify="space-between">
         <Title order={2}>My Leave</Title>
-        <Button component={Link} href="/leave/new">
-          + New request
-        </Button>
+        <Group gap="xs">
+          <Button
+            variant="default"
+            leftSection={<IconDownload size={16} />}
+            onClick={handleExport}
+            loading={exporting}
+            disabled={meta.total === 0}
+          >
+            Export CSV
+          </Button>
+          <Button component={Link} href="/leave/new">
+            + New request
+          </Button>
+        </Group>
       </Group>
 
       {/* Balances */}
@@ -93,7 +162,11 @@ export default function LeavePage() {
                   </Text>
                 </Group>
                 <Progress
-                  value={(b.used_days / b.entitled_days) * 100}
+                  value={
+                    b.entitled_days > 0
+                      ? (b.used_days / b.entitled_days) * 100
+                      : 0
+                  }
                   color={b.leave_type.color}
                   size="sm"
                 />
@@ -113,7 +186,7 @@ export default function LeavePage() {
           <Select
             placeholder="All statuses"
             value={statusFilter}
-            onChange={setStatusFilter}
+            onChange={changeStatus}
             data={[
               { value: "pending", label: "Pending" },
               { value: "approved", label: "Approved" },
@@ -131,9 +204,22 @@ export default function LeavePage() {
             ))}
           </Stack>
         ) : requests.length === 0 ? (
-          <Text c="dimmed" size="sm" ta="center" py="xl">
-            No leave requests yet.
-          </Text>
+          <EmptyState
+            icon={IconCalendarOff}
+            title={statusFilter ? "No matching requests" : "No leave requests yet"}
+            description={
+              statusFilter
+                ? "Try clearing the status filter to see all your requests."
+                : "When you submit time off, it will show up here with its approval status."
+            }
+            action={
+              !statusFilter && (
+                <Button component={Link} href="/leave/new" mt="xs">
+                  + New request
+                </Button>
+              )
+            }
+          />
         ) : (
           <Table highlightOnHover>
             <Table.Thead>
@@ -176,7 +262,11 @@ export default function LeavePage() {
                   <Table.Td>
                     <Group gap={4}>
                       <Tooltip label="View details">
-                        <ActionIcon variant="subtle" size="sm">
+                        <ActionIcon
+                          variant="subtle"
+                          size="sm"
+                          onClick={() => setDetailId(r.id)}
+                        >
                           <IconEye size={14} />
                         </ActionIcon>
                       </Tooltip>
@@ -199,7 +289,22 @@ export default function LeavePage() {
             </Table.Tbody>
           </Table>
         )}
+        {meta.last_page > 1 && (
+          <Group justify="flex-end" mt="md">
+            <Pagination
+              total={meta.last_page}
+              value={page}
+              onChange={setPage}
+              size="sm"
+            />
+          </Group>
+        )}
       </Card>
+
+      <LeaveRequestDrawer
+        requestId={detailId}
+        onClose={() => setDetailId(null)}
+      />
     </Stack>
   );
 }

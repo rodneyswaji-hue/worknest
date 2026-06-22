@@ -87,6 +87,19 @@ export interface ApprovalStep {
   approver?: Employee;
 }
 
+export interface LeaveApproval {
+  id: string;
+  step: number;
+  decision: "approved" | "rejected";
+  comment: string | null;
+  decided_at: string | null;
+  approver: { id: string; full_name: string } | null;
+}
+
+export interface LeaveRequestDetail extends LeaveRequest {
+  approvals: LeaveApproval[];
+}
+
 export interface DashboardStats {
   total_employees: number;
   on_leave_today: number;

@@ -19,6 +19,7 @@ import {
 import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import api from "@/lib/api";
+import { Logo } from "@/components/ui/Logo";
 
 interface RegisterForm {
   company_name: string;
@@ -88,14 +89,7 @@ export default function RegisterPage() {
     <Center mih="100vh" bg="gray.0">
       <Container size={520} w="100%" py="xl">
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <div style={{ overflow: "hidden", height: 90 }}>
-            <img
-              src="/worknest logo.png"
-              alt="WorkNest"
-              style={{ height: 113, marginTop: -13, display: "block", objectFit: "contain", mixBlendMode: "multiply" }}
-            />
-          </div>
+          <Logo height={64} />
         </div>
         <Title order={2} ta="center" mb="xl" fw={600}>
           Create your workspace

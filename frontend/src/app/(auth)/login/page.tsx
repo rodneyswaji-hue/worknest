@@ -19,6 +19,7 @@ import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { login } from "@/lib/auth";
 import { useAuth } from "@/contexts/AuthContext";
+import { Logo } from "@/components/ui/Logo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -54,14 +55,7 @@ export default function LoginPage() {
     <Center mih="100vh" bg="gray.0">
       <Container size={440} w="100%">
         <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <div style={{ overflow: "hidden", height: 90 }}>
-            <img
-              src="/worknest logo.png"
-              alt="WorkNest"
-              style={{ height: 113, marginTop: -13, display: "block", objectFit: "contain", mixBlendMode: "multiply" }}
-            />
-          </div>
+          <Logo height={64} />
         </div>
         <Title order={2} ta="center" mb="xl" fw={600}>
           Sign in to your workspace

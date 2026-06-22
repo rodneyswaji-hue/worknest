@@ -6,7 +6,7 @@ const ROOT_HOSTNAMES = new Set([
   "localhost",
 ]);
 
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   const host = req.headers.get("host") ?? "";
   const hostname = host.split(":")[0].replace(/^www\./, "");
   const url = req.nextUrl;

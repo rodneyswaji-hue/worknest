@@ -160,7 +160,11 @@ export default function DashboardPage() {
                       </Text>
                     </Group>
                     <Progress
-                      value={(b.used_days / b.entitled_days) * 100}
+                      value={
+                        b.entitled_days > 0
+                          ? (b.used_days / b.entitled_days) * 100
+                          : 0
+                      }
                       color={b.leave_type.color}
                       size="sm"
                       radius="xl"

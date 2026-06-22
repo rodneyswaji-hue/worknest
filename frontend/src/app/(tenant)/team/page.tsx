@@ -20,7 +20,9 @@ import {
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
-import { IconUserPlus, IconTrash, IconSearch } from "@tabler/icons-react";
+import { IconUserPlus, IconTrash, IconSearch, IconUsers, IconDownload } from "@tabler/icons-react";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { exportCsv } from "@/lib/csv";
 import api from "@/lib/api";
 import { Employee, Department } from "@/types";
 import dayjs from "dayjs";
@@ -100,16 +102,52 @@ export default function TeamPage() {
       e.email.toLowerCase().includes(search.toLowerCase())
   );
 
+  function handleExport() {
+    exportCsv(
+      `team-${dayjs().format("YYYY-MM-DD")}.csv`,
+      [
+        { key: "name", label: "Name" },
+        { key: "email", label: "Email" },
+        { key: "department", label: "Department" },
+        { key: "job_title", label: "Job title" },
+        { key: "role", label: "Role" },
+        { key: "start_date", label: "Start date" },
+        { key: "status", label: "Status" },
+      ],
+      filtered.map((e) => ({
+        name: e.full_name,
+        email: e.email,
+        department: e.department?.name ?? "",
+        job_title: e.job_title ?? "",
+        role: e.role,
+        start_date: e.start_date
+          ? dayjs(e.start_date).format("YYYY-MM-DD")
+          : "",
+        status: e.is_active ? "Active" : "Inactive",
+      }))
+    );
+  }
+
   return (
     <Stack gap="xl">
       <Group justify="space-between">
         <Title order={2}>Team</Title>
-        <Button
-          leftSection={<IconUserPlus size={16} />}
-          onClick={() => setModalOpen(true)}
-        >
-          Add employee
-        </Button>
+        <Group gap="xs">
+          <Button
+            variant="default"
+            leftSection={<IconDownload size={16} />}
+            onClick={handleExport}
+            disabled={filtered.length === 0}
+          >
+            Export CSV
+          </Button>
+          <Button
+            leftSection={<IconUserPlus size={16} />}
+            onClick={() => setModalOpen(true)}
+          >
+            Add employee
+          </Button>
+        </Group>
       </Group>
 
       <Card withBorder p="lg" radius="md">
@@ -130,9 +168,26 @@ export default function TeamPage() {
             ))}
           </Stack>
         ) : filtered.length === 0 ? (
-          <Text c="dimmed" ta="center" py="xl">
-            {search ? "No employees match your search." : "No employees yet. Add one to get started."}
-          </Text>
+          <EmptyState
+            icon={IconUsers}
+            title={search ? "No matching employees" : "No employees yet"}
+            description={
+              search
+                ? "Try a different name or email."
+                : "Add your first team member to start managing leave."
+            }
+            action={
+              !search && (
+                <Button
+                  leftSection={<IconUserPlus size={16} />}
+                  onClick={() => setModalOpen(true)}
+                  mt="xs"
+                >
+                  Add employee
+                </Button>
+              )
+            }
+          />
         ) : (
           <Table highlightOnHover>
             <Table.Thead>

@@ -17,7 +17,11 @@ export const theme = createTheme({
   primaryColor: "brand",
   colors: { brand },
   fontFamily: "Inter, sans-serif",
+  headings: { fontFamily: "Inter, sans-serif", fontWeight: "600" },
   defaultRadius: "md",
+  autoContrast: true,
+  luminanceThreshold: 0.3,
+  cursorType: "pointer",
   components: {
     Button: {
       defaultProps: { radius: "md" },

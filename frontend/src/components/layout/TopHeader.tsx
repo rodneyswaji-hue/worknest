@@ -8,10 +8,15 @@ import {
   Text,
   UnstyledButton,
   Badge,
+  ActionIcon,
+  Tooltip,
+  useMantineColorScheme,
+  useComputedColorScheme,
 } from "@mantine/core";
-import { IconLogout, IconUser } from "@tabler/icons-react";
+import { IconLogout, IconUser, IconSun, IconMoon } from "@tabler/icons-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export function TopHeader({
   opened,
@@ -22,6 +27,14 @@ export function TopHeader({
 }) {
   const { user, logout } = useAuth();
   const router = useRouter();
+  const { setColorScheme } = useMantineColorScheme();
+  const computedScheme = useComputedColorScheme("light", {
+    getInitialValueInEffect: true,
+  });
+
+  function toggleScheme() {
+    setColorScheme(computedScheme === "dark" ? "light" : "dark");
+  }
 
   async function handleLogout() {
     await logout();
@@ -47,7 +60,26 @@ export function TopHeader({
         )}
       </Group>
 
-      <Menu shadow="md" width={200}>
+      <Group gap="sm">
+        <Tooltip
+          label={computedScheme === "dark" ? "Light mode" : "Dark mode"}
+        >
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            size="lg"
+            onClick={toggleScheme}
+            aria-label="Toggle color scheme"
+          >
+            {computedScheme === "dark" ? (
+              <IconSun size={18} />
+            ) : (
+              <IconMoon size={18} />
+            )}
+          </ActionIcon>
+        </Tooltip>
+
+        <Menu shadow="md" width={200}>
         <Menu.Target>
           <UnstyledButton>
             <Group gap="xs">
@@ -62,7 +94,13 @@ export function TopHeader({
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Label>{user?.email}</Menu.Label>
-          <Menu.Item leftSection={<IconUser size={14} />}>Profile</Menu.Item>
+          <Menu.Item
+            component={Link}
+            href="/profile"
+            leftSection={<IconUser size={14} />}
+          >
+            Profile
+          </Menu.Item>
           <Menu.Divider />
           <Menu.Item
             color="red"
@@ -72,7 +110,8 @@ export function TopHeader({
             Logout
           </Menu.Item>
         </Menu.Dropdown>
-      </Menu>
+        </Menu>
+      </Group>
     </Group>
   );
 }

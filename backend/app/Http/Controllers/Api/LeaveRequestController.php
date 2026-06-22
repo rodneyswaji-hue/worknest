@@ -110,6 +110,21 @@ class LeaveRequestController extends Controller
         });
     }
 
+    public function show(Request $request, string $id): JsonResponse
+    {
+        $tenant       = app('tenant');
+        $user         = $request->user();
+        $leaveRequest = LeaveRequest::where('tenant_id', $tenant->id)
+            ->with(['employee.department', 'employee.user', 'leaveType', 'approvals.approver'])
+            ->findOrFail($id);
+
+        if ($denied = $this->denyUnlessCanView($user, $leaveRequest)) {
+            return $denied;
+        }
+
+        return response()->json($this->formatDetail($leaveRequest));
+    }
+
     public function approve(Request $request, string $id): JsonResponse
     {
         $tenant       = app('tenant');
@@ -118,8 +133,8 @@ class LeaveRequestController extends Controller
             ->where('status', 'pending')
             ->findOrFail($id);
 
-        if (! $user->isManager()) {
-            return response()->json(['message' => 'Unauthorized.'], 403);
+        if ($denied = $this->denyUnlessCanDecide($user, $leaveRequest)) {
+            return $denied;
         }
 
         return DB::transaction(function () use ($leaveRequest, $user, $tenant) {
@@ -175,8 +190,8 @@ class LeaveRequestController extends Controller
             ->where('status', 'pending')
             ->findOrFail($id);
 
-        if (! $user->isManager()) {
-            return response()->json(['message' => 'Unauthorized.'], 403);
+        if ($denied = $this->denyUnlessCanDecide($user, $leaveRequest)) {
+            return $denied;
         }
 
         return DB::transaction(function () use ($leaveRequest, $user, $request, $tenant) {
@@ -239,6 +254,50 @@ class LeaveRequestController extends Controller
         });
     }
 
+    /**
+     * Managers may only decide on requests from their own department, and may
+     * never approve/reject their own request. Admins can decide on any request.
+     */
+    private function denyUnlessCanDecide($user, LeaveRequest $leaveRequest): ?JsonResponse
+    {
+        if (! $user->isManager()) {
+            return response()->json(['message' => 'Unauthorized.'], 403);
+        }
+
+        if (! $user->isAdmin()) {
+            if ($leaveRequest->employee_id === $user->employee->id) {
+                return response()->json(['message' => 'You cannot decide on your own request.'], 403);
+            }
+
+            if ($leaveRequest->employee->department_id !== $user->employee->department_id) {
+                return response()->json(['message' => 'You can only decide on requests from your team.'], 403);
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The requesting employee, a manager of their department, or any admin
+     * may view a request's detail.
+     */
+    private function denyUnlessCanView($user, LeaveRequest $leaveRequest): ?JsonResponse
+    {
+        if ($user->isAdmin()) {
+            return null;
+        }
+
+        $isOwner = $leaveRequest->employee_id === $user->employee->id;
+        $isTeamManager = $user->isManager()
+            && $leaveRequest->employee->department_id === $user->employee->department_id;
+
+        if (! $isOwner && ! $isTeamManager) {
+            return response()->json(['message' => 'Unauthorized.'], 403);
+        }
+
+        return null;
+    }
+
     private function countWorkingDays(Carbon $start, Carbon $end): int
     {
         $days = 0;
@@ -280,5 +339,26 @@ class LeaveRequestController extends Controller
                 ] : null,
             ] : null,
         ];
+    }
+
+    private function formatDetail(LeaveRequest $r): array
+    {
+        return array_merge($this->format($r), [
+            'approvals' => $r->approvals
+                ->sortBy('step')
+                ->values()
+                ->map(fn ($a) => [
+                    'id'         => $a->id,
+                    'step'       => $a->step,
+                    'decision'   => $a->decision,
+                    'comment'    => $a->comment,
+                    'decided_at' => $a->decided_at?->toISOString(),
+                    'approver'   => $a->approver ? [
+                        'id'        => $a->approver->id,
+                        'full_name' => $a->approver->full_name,
+                    ] : null,
+                ])
+                ->all(),
+        ]);
     }
 }
